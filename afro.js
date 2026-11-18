@@ -106,35 +106,84 @@ let images = [
 	}
 ]
 
-const galerie = document.getElementById('galerie');
-const compteur = document.getElementById('compteur');
+class ImageCard {
+    constructor(id, nom, prix, url) {
+        this.id = id;
+        this.nom = nom;
+        this.prix = prix;
+        this.url = url;
+        this.quantite = 0;
+    }
 
-let total = 0;
+    render() {
+        return `
+            <article class="carte" data-id="${this.id}">
+                <img src="${this.url}" alt="${this.nom}">
+                <h3>${this.nom}</h3>
+                <p class="prix">${this.prix.toLocaleString('fr-FR')} CFA</p>
+                <div class="commandes">
+                    <button class="plus">+</button>
+                    <span class="quantite">0</span>
+                    <button class="moins">-</button>
+                </div>
+            </article>
+        `;
+    }
 
-function ajouter() {
-    total++;
-    compteur.textContent = total;
-}
+    activer(quandChange) {
+        const carte = document.querySelector(`[data-id="${this.id}"]`);
+        const affichage = carte.querySelector('.quantite');
 
-function retirer() {
-    if (total > 0) {
-        total--;
-        compteur.textContent = total;
+        carte.querySelector('.plus').addEventListener('click', () => {
+            this.quantite++;
+            affichage.textContent = this.quantite;
+            quandChange();
+        });
+
+        carte.querySelector('.moins').addEventListener('click', () => {
+            if (this.quantite > 0) {
+                this.quantite--;
+                affichage.textContent = this.quantite;
+                quandChange();
+            }
+        });
     }
 }
 
-let html = '';
+class ImageCardList {
+    constructor(images, conteneur, compteur) {
+        this.conteneur = conteneur;
+        this.compteur = compteur;
+        this.cartes = [];
 
-for (const image of images) {
-    html += `
-        <div class="carte">
-            <img src="${image.url}" alt="${image.nom}">
-            <p>${image.nom}</p>
-            <p>${image.prix} CFA</p>
-            <button onclick="ajouter()">+</button>
-            <button onclick="retirer()">-</button>
-        </div>
-    `;
+        for (const image of images) {
+            this.cartes.push(new ImageCard(image.id, image.nom, image.prix, image.url));
+        }
+    }
+
+    render() {
+        let html = '';
+        for (const carte of this.cartes) {
+            html += carte.render();
+        }
+        this.conteneur.innerHTML = html;
+
+        for (const carte of this.cartes) {
+            carte.activer(() => this.majCompteur());
+        }
+    }
+
+    majCompteur() {
+        let total = 0;
+        for (const carte of this.cartes) {
+            total += carte.quantite;
+        }
+        this.compteur.textContent = total;
+    }
 }
 
-galerie.innerHTML += html;
+const galerie = document.getElementById('galerie');
+const compteur = document.getElementById('compteur');
+
+const liste = new ImageCardList(images, galerie, compteur);
+liste.render();
