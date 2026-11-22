@@ -4,7 +4,7 @@
     flex-wrap: wrap;
     gap: 20px;
 
-    .shape_carte_produit{
+    .carte_produit{
         flex-direction: column;
         justify-content: center;
     }
