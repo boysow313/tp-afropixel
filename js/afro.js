@@ -1,11 +1,15 @@
-import { images } from "../pictures.js";
-import { ListeProduit } from "./liste_produit.js";
+import { images } from '../pictures.js';
+import { Panier } from './core/Panier.js';
+import { ListeProduit } from './core/ListeProduit.js';
 
-const liste_produits = new ListeProduit(images)
-window.liste_produits = liste_produits
+const panier = new Panier();
+panier.mount(document.body);
 
-document.getElementById('app').innerHTML = liste_produits.rendre()
+const majPanier = (id, nom, prix, quantite) => {
+    panier.maj(id, nom, prix, quantite);
+    document.getElementById('compteur').textContent = panier.getNombre();
+};
 
-document.getElementById('panier_icone').onclick = () => {
-    document.getElementById('panier_resume').classList.toggle('cache')
-}
+new ListeProduit({ images, majPanier }).mount(document.getElementById('app'));
+
+document.getElementById('panier_icone').onclick = () => panier.basculer();
